@@ -1,0 +1,6 @@
+{
+  "name": "Physics Formula Christmas Tree",
+  "description": "An animated glowing Christmas tree crafted from classic physics equations, a hand-drawn spiral garland, and a pulsing golden star.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
