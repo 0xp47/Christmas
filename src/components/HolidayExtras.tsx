@@ -103,10 +103,50 @@ const GIFT_BOXES: GiftBoxSpec[] = [
 ];
 
 /**
+ * Static upper-right glowing crescent moon & holiday starlight.
+ * Kept on the static base layer so it paints once and never repaints during animation.
+ */
+export const CrescentMoon: React.FC = React.memo(() => (
+  <g transform="translate(952, 26)" opacity={0.86}>
+    {/* Soft layered neon halo */}
+    <path
+      d="M 10 -34 C -14 -30, -28 -8, -22 16 C -16 38, 8 48, 30 38 C 10 40, -6 26, -8 6 C -10 -12, -2 -26, 10 -34 Z"
+      fill="none"
+      stroke="#FFEC78"
+      strokeWidth={9}
+      strokeLinejoin="round"
+      opacity={0.22}
+    />
+    <path
+      d="M 10 -34 C -14 -30, -28 -8, -22 16 C -16 38, 8 48, 30 38 C 10 40, -6 26, -8 6 C -10 -12, -2 -26, 10 -34 Z"
+      fill="rgba(255, 240, 140, 0.22)"
+      stroke="#FFF08A"
+      strokeWidth={2.6}
+      strokeLinejoin="round"
+    />
+    <g fill="#FFF29C" fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x={-52} y={-14} fontSize={14} opacity={0.78}>
+        ✦
+      </text>
+      <text x={34} y={-22} fontSize={11} opacity={0.64}>
+        ✦
+      </text>
+      <text x={44} y={14} fontSize={12} opacity={0.52}>
+        01
+      </text>
+      <text x={-46} y={38} fontSize={11} opacity={0.5}>
+        *
+      </text>
+    </g>
+  </g>
+));
+
+/**
  * Hand-drawn neon glowing code-styled Christmas gift boxes arranged beneath
  * the tree on both sides of the white trunk parentheses.
+ * Uses layered soft neon strokes instead of CSS drop-shadow filters for crisp, zero-jank rendering.
  */
-export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }) => {
+export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = React.memo(({ onOpenCardStudio }) => {
   return (
     <g
       id="tree-code-gifts"
@@ -123,10 +163,17 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
         d="M 56 1334 Q 540 1352, 1024 1334"
         fill="none"
         stroke="#44B8A8"
+        strokeWidth={8}
+        strokeLinecap="round"
+        opacity={0.14}
+      />
+      <path
+        d="M 56 1334 Q 540 1352, 1024 1334"
+        fill="none"
+        stroke="#44B8A8"
         strokeWidth={2.4}
         strokeLinecap="round"
-        opacity={0.38}
-        style={{ filter: 'drop-shadow(0 0 8px rgba(68, 184, 168, 0.45))' }}
+        opacity={0.42}
       />
 
       {GIFT_BOXES.map((g) => {
@@ -138,6 +185,18 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
 
         return (
           <g key={g.id} id={g.id}>
+            {/* Soft neon outer halo behind gift body */}
+            <rect
+              x={g.x}
+              y={bodyTop}
+              width={g.w}
+              height={bodyH}
+              rx={7}
+              fill="none"
+              stroke={g.boxColor}
+              strokeWidth={8.5}
+              opacity={0.18}
+            />
             {/* Gift box body */}
             <rect
               x={g.x}
@@ -148,7 +207,6 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
               fill={g.boxFill}
               stroke={g.boxColor}
               strokeWidth={2.6}
-              style={{ filter: `drop-shadow(0 0 7px ${g.boxColor}77)` }}
             />
 
             {/* Slightly overhanging lid */}
@@ -179,9 +237,17 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
               x2={cx}
               y2={g.y + g.h - 1}
               stroke={g.ribbonColor}
+              strokeWidth={6.5}
+              opacity={0.2}
+            />
+            <line
+              x1={cx}
+              y1={g.y + 1}
+              x2={cx}
+              y2={g.y + g.h - 1}
+              stroke={g.ribbonColor}
               strokeWidth={2.6}
               opacity={0.92}
-              style={{ filter: `drop-shadow(0 0 6px ${g.ribbonColor}99)` }}
             />
             <line
               x1={g.x + 2}
@@ -194,14 +260,29 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
               strokeDasharray="5 4"
             />
 
-            {/* Stylized bow loops on top */}
+            {/* Stylized bow loops on top with soft glow under-stroke */}
+            <path
+              d={`M ${cx} ${g.y} C ${cx - 10} ${g.y - 20}, ${cx - 28} ${g.y - 16}, ${cx - 18} ${g.y - 4} C ${cx - 12} ${g.y + 1}, ${cx - 4} ${g.y}, ${cx} ${g.y}`}
+              fill="none"
+              stroke={g.ribbonColor}
+              strokeWidth={7}
+              strokeLinecap="round"
+              opacity={0.22}
+            />
             <path
               d={`M ${cx} ${g.y} C ${cx - 10} ${g.y - 20}, ${cx - 28} ${g.y - 16}, ${cx - 18} ${g.y - 4} C ${cx - 12} ${g.y + 1}, ${cx - 4} ${g.y}, ${cx} ${g.y}`}
               fill="none"
               stroke={g.ribbonColor}
               strokeWidth={2.8}
               strokeLinecap="round"
-              style={{ filter: `drop-shadow(0 0 6px ${g.ribbonColor}AA)` }}
+            />
+            <path
+              d={`M ${cx} ${g.y} C ${cx + 10} ${g.y - 20}, ${cx + 28} ${g.y - 16}, ${cx + 18} ${g.y - 4} C ${cx + 12} ${g.y + 1}, ${cx + 4} ${g.y}, ${cx} ${g.y}`}
+              fill="none"
+              stroke={g.ribbonColor}
+              strokeWidth={7}
+              strokeLinecap="round"
+              opacity={0.22}
             />
             <path
               d={`M ${cx} ${g.y} C ${cx + 10} ${g.y - 20}, ${cx + 28} ${g.y - 16}, ${cx + 18} ${g.y - 4} C ${cx + 12} ${g.y + 1}, ${cx + 4} ${g.y}, ${cx} ${g.y}`}
@@ -209,7 +290,6 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
               stroke={g.ribbonColor}
               strokeWidth={2.8}
               strokeLinecap="round"
-              style={{ filter: `drop-shadow(0 0 6px ${g.ribbonColor}AA)` }}
             />
 
             {/* Code pattern printed on the gift wrapping */}
@@ -227,9 +307,6 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
                   fontSize={g.w < 75 ? 12.5 : 14}
                   fontWeight={600}
                   fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-                  style={{
-                    filter: `drop-shadow(0 0 5px ${g.boxColor})`,
-                  }}
                 >
                   {line}
                 </text>
@@ -266,10 +343,11 @@ export const TreeCodeGifts: React.FC<TreeCodeGiftsProps> = ({ onOpenCardStudio }
       })}
     </g>
   );
-};
+});
 
 /**
  * Hand-drawn glowing reindeer silhouette helper (used for Rudolph & companion).
+ * Uses soft layered strokes instead of CSS drop-shadow filters so 60fps flight stays butter-smooth.
  */
 const ReindeerFigure: React.FC<{
   id: string;
@@ -279,6 +357,20 @@ const ReindeerFigure: React.FC<{
   isRudolph?: boolean;
 }> = ({ id, x, y, scale = 1, isRudolph = false }) => (
   <g id={id} transform={`translate(${x}, ${y}) scale(${scale})`}>
+    {/* Soft amber neon outer glow */}
+    <g
+      fill="none"
+      stroke="#F7C97E"
+      strokeWidth={7.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity={0.22}
+    >
+      <path d="M -28 8 C -18 -2, 8 -4, 22 2 C 29 5, 31 15, 22 19 C 10 22, -14 21, -26 16 C -31 14, -32 10, -28 8 Z" />
+      <path d="M 18 3 C 24 -7, 30 -16, 36 -20 C 42 -22, 50 -19, 53 -14 C 54 -11, 47 -8, 40 -7 C 33 -5, 29 4, 24 10" />
+      <path d="M 19 16 L 32 25 L 44 21 M 14 18 L 24 31 L 34 34 M -18 16 L -32 28 L -43 26 M -11 18 L -21 31 L -30 35" />
+    </g>
+
     {/* Body & leaping legs in warm glowing amber-gold line art */}
     <g
       fill="none"
@@ -286,7 +378,6 @@ const ReindeerFigure: React.FC<{
       strokeWidth={3.1}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ filter: 'drop-shadow(0 0 7px rgba(247, 201, 126, 0.58))' }}
     >
       {/* Torso + rump + chest */}
       <path
@@ -314,10 +405,19 @@ const ReindeerFigure: React.FC<{
     <g
       fill="none"
       stroke="#FFE99A"
+      strokeWidth={5.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity={0.2}
+    >
+      <path d="M 36 -20 C 35 -31, 31 -39, 25 -44 M 40 -20 C 44 -31, 48 -38, 54 -42" />
+    </g>
+    <g
+      fill="none"
+      stroke="#FFE99A"
       strokeWidth={2.2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ filter: 'drop-shadow(0 0 5px rgba(255, 233, 154, 0.65))' }}
     >
       <path d="M 36 -20 C 35 -31, 31 -39, 25 -44" />
       <path d="M 33 -30 L 24 -31" />
@@ -335,13 +435,8 @@ const ReindeerFigure: React.FC<{
       strokeWidth={3.2}
       strokeLinecap="round"
     />
-    <circle
-      cx={24}
-      cy={14}
-      r={3}
-      fill="#FFE945"
-      style={{ filter: 'drop-shadow(0 0 5px #FFE945)' }}
-    />
+    <circle cx={24} cy={14} r={6} fill="#FFE945" opacity={0.22} />
+    <circle cx={24} cy={14} r={3} fill="#FFE945" />
 
     {/* Eye */}
     <circle cx={41} cy={-15} r={1.8} fill="#FFFFFF" />
@@ -350,21 +445,15 @@ const ReindeerFigure: React.FC<{
     {isRudolph && (
       <g>
         <circle
+          id="rudolph-nose-aura"
           cx={54}
           cy={-13}
-          r={11}
-          fill="rgba(255, 56, 62, 0.38)"
-          style={{ opacity: 'var(--star-aura-opacity, 0.85)' }}
+          r={16}
+          fill="url(#rudolphNoseGrad)"
+          opacity={0.85}
         />
-        <circle
-          cx={54}
-          cy={-13}
-          r={4.2}
-          fill="#FF3B40"
-          style={{
-            filter: 'drop-shadow(0 0 8px #FF3B40) drop-shadow(0 0 16px rgba(255, 59, 64, 0.9))',
-          }}
-        />
+        <circle cx={54} cy={-13} r={7.5} fill="rgba(255, 59, 64, 0.45)" />
+        <circle cx={54} cy={-13} r={4.2} fill="#FF3B40" />
       </g>
     )}
   </g>
@@ -373,43 +462,13 @@ const ReindeerFigure: React.FC<{
 /**
  * Animated flying Santa Claus in his sleigh with two leaping reindeer (including Rudolph)
  * soaring across the upper night sky and throwing glowing code-designed gift boxes
- * downward toward the tree, balanced by a glowing crescent moon on the upper right.
+ * downward toward the tree. Rendered on a dedicated filter-free sky layer for 60fps motion.
  */
-export const SantaAndReindeer: React.FC = () => {
+export const SantaAndReindeer: React.FC = React.memo(() => {
   const initialGifts = getThrownGifts(0);
 
   return (
     <g id="santa-and-reindeer-scene" data-testid="santa-and-reindeer">
-      {/* Upper-right glowing crescent moon & holiday starlight */}
-      <g transform="translate(952, 26)" opacity={0.86}>
-        <path
-          d="M 10 -34 C -14 -30, -28 -8, -22 16 C -16 38, 8 48, 30 38 C 10 40, -6 26, -8 6 C -10 -12, -2 -26, 10 -34 Z"
-          fill="rgba(255, 240, 140, 0.22)"
-          stroke="#FFF08A"
-          strokeWidth={2.6}
-          strokeLinejoin="round"
-          style={{ filter: 'drop-shadow(0 0 10px rgba(255, 236, 120, 0.55))' }}
-        />
-        <g
-          fill="#FFF29C"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          style={{ filter: 'drop-shadow(0 0 6px rgba(255, 242, 156, 0.7))' }}
-        >
-          <text x={-52} y={-14} fontSize={14} opacity={0.75}>
-            ✦
-          </text>
-          <text x={34} y={-22} fontSize={11} opacity={0.62}>
-            ✦
-          </text>
-          <text x={44} y={14} fontSize={12} opacity={0.5}>
-            01
-          </text>
-          <text x={-46} y={38} fontSize={11} opacity={0.48}>
-            *
-          </text>
-        </g>
-      </g>
-
       {/* Thrown glowing code gifts falling from Santa's sleigh along parabolic arcs */}
       <g id="santa-thrown-gifts" data-testid="santa-thrown-gifts">
         {initialGifts.map((gift) => (
@@ -419,12 +478,24 @@ export const SantaAndReindeer: React.FC = () => {
             data-testid={`thrown-gift-${gift.id}`}
             transform={`translate(${gift.x.toFixed(1)}, ${gift.y.toFixed(1)}) rotate(${gift.rotationDeg.toFixed(1)}) scale(${gift.scale.toFixed(2)})`}
             opacity={gift.opacity}
+            visibility={gift.visible ? 'visible' : 'hidden'}
           >
             {/* Soft trailing sparkle above falling gift */}
             <circle cx={0} cy={-29} r={2.2} fill="#FFE97A" opacity={0.75} />
             <circle cx={-8} cy={-38} r={1.6} fill={gift.ribbonColor} opacity={0.55} />
 
-            {/* Miniature glowing code gift box */}
+            {/* Soft neon outer glow + miniature glowing code gift box */}
+            <rect
+              x={-18}
+              y={-15}
+              width={36}
+              height={32}
+              rx={5}
+              fill="none"
+              stroke={gift.color}
+              strokeWidth={7.5}
+              opacity={0.22}
+            />
             <rect
               x={-18}
               y={-15}
@@ -434,7 +505,6 @@ export const SantaAndReindeer: React.FC = () => {
               fill="rgba(8, 12, 18, 0.78)"
               stroke={gift.color}
               strokeWidth={2.2}
-              style={{ filter: `drop-shadow(0 0 8px ${gift.color}AA)` }}
             />
             <rect
               x={-20}
@@ -492,7 +562,6 @@ export const SantaAndReindeer: React.FC = () => {
           fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
           fontWeight={600}
           opacity={0.78}
-          style={{ filter: 'drop-shadow(0 0 5px rgba(255, 233, 122, 0.65))' }}
         >
           <text x={-56} y={64} fontSize={13} opacity={0.48}>
             0
@@ -520,10 +589,19 @@ export const SantaAndReindeer: React.FC = () => {
         <g
           fill="none"
           stroke="#FFE97A"
+          strokeWidth={5}
+          strokeLinecap="round"
+          opacity={0.2}
+        >
+          <path d="M 106 24 C 136 22, 162 12, 186 4" />
+          <path d="M 106 27 C 160 26, 212 -2, 264 -18" />
+        </g>
+        <g
+          fill="none"
+          stroke="#FFE97A"
           strokeWidth={1.9}
           strokeLinecap="round"
           opacity={0.84}
-          style={{ filter: 'drop-shadow(0 0 5px rgba(255, 233, 122, 0.7))' }}
         >
           <path d="M 106 24 C 136 22, 162 12, 186 4" />
           <path d="M 106 27 C 160 26, 212 -2, 264 -18" />
@@ -540,10 +618,16 @@ export const SantaAndReindeer: React.FC = () => {
           {/* Overflowing code-gift sack behind Santa */}
           <path
             d="M 16 40 C 6 26, 12 6, 30 4 C 46 2, 56 16, 52 38 Z"
+            fill="none"
+            stroke="#4BFF4E"
+            strokeWidth={7.5}
+            opacity={0.2}
+          />
+          <path
+            d="M 16 40 C 6 26, 12 6, 30 4 C 46 2, 56 16, 52 38 Z"
             fill="rgba(75, 255, 78, 0.16)"
             stroke="#4BFF4E"
             strokeWidth={2.4}
-            style={{ filter: 'drop-shadow(0 0 6px rgba(75, 255, 78, 0.6))' }}
           />
           <text
             x={31}
@@ -572,10 +656,16 @@ export const SantaAndReindeer: React.FC = () => {
           {/* Santa Claus torso & red coat */}
           <path
             d="M 52 44 C 50 22, 60 12, 74 12 C 88 12, 95 24, 93 44 Z"
+            fill="none"
+            stroke="#FF4548"
+            strokeWidth={8}
+            opacity={0.22}
+          />
+          <path
+            d="M 52 44 C 50 22, 60 12, 74 12 C 88 12, 95 24, 93 44 Z"
             fill="rgba(255, 58, 62, 0.32)"
             stroke="#FF4548"
             strokeWidth={2.8}
-            style={{ filter: 'drop-shadow(0 0 8px rgba(255, 69, 72, 0.7))' }}
           />
           {/* White fur coat trim */}
           <line x1={73} y1={16} x2={73} y2={42} stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
@@ -607,7 +697,6 @@ export const SantaAndReindeer: React.FC = () => {
             fill="rgba(255, 255, 255, 0.88)"
             stroke="#FFFFFF"
             strokeWidth={1.6}
-            style={{ filter: 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.55))' }}
           />
 
           {/* Santa red hat with white trim & pom-pom */}
@@ -625,23 +714,25 @@ export const SantaAndReindeer: React.FC = () => {
             strokeWidth={4.2}
             strokeLinecap="round"
           />
-          <circle
-            cx={55}
-            cy={-14}
-            r={4.2}
-            fill="#FFFFFF"
-            style={{ filter: 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.8))' }}
-          />
+          <circle cx={55} cy={-14} r={7} fill="#FFFFFF" opacity={0.25} />
+          <circle cx={55} cy={-14} r={4.2} fill="#FFFFFF" />
           <path d="M 63 -16 C 59 -18, 57 -17, 56 -15" fill="none" stroke="#FF4548" strokeWidth={2.5} />
 
           {/* Hand-drawn glowing crimson sleigh body */}
+          <path
+            d="M 4 36 C 12 40, 22 44, 48 44 L 86 44 C 102 44, 114 34, 120 22 C 122 36, 114 58, 96 64 L 22 64 C 8 64, 0 50, 4 36 Z"
+            fill="none"
+            stroke="#FF4548"
+            strokeWidth={9}
+            strokeLinejoin="round"
+            opacity={0.22}
+          />
           <path
             d="M 4 36 C 12 40, 22 44, 48 44 L 86 44 C 102 44, 114 34, 120 22 C 122 36, 114 58, 96 64 L 22 64 C 8 64, 0 50, 4 36 Z"
             fill="rgba(255, 52, 58, 0.26)"
             stroke="#FF4548"
             strokeWidth={3.1}
             strokeLinejoin="round"
-            style={{ filter: 'drop-shadow(0 0 9px rgba(255, 69, 72, 0.72))' }}
           />
           {/* Gold decorative scroll along sleigh side */}
           <path
@@ -653,13 +744,10 @@ export const SantaAndReindeer: React.FC = () => {
           />
 
           {/* Curved golden sleigh runners */}
-          <g
-            fill="none"
-            stroke="#FFE945"
-            strokeWidth={3.1}
-            strokeLinecap="round"
-            style={{ filter: 'drop-shadow(0 0 7px rgba(255, 233, 69, 0.78))' }}
-          >
+          <g fill="none" stroke="#FFE945" strokeWidth={7.5} strokeLinecap="round" opacity={0.22}>
+            <path d="M 6 77 L 106 77 C 122 77, 132 69, 130 58 C 128 52, 122 52, 120 57" />
+          </g>
+          <g fill="none" stroke="#FFE945" strokeWidth={3.1} strokeLinecap="round">
             <path d="M 6 77 L 106 77 C 122 77, 132 69, 130 58 C 128 52, 122 52, 120 57" />
             <line x1={30} y1={64} x2={26} y2={77} />
             <line x1={88} y1={64} x2={92} y2={77} />
@@ -668,4 +756,4 @@ export const SantaAndReindeer: React.FC = () => {
       </g>
     </g>
   );
-};
+});

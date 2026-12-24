@@ -1,17 +1,16 @@
-import React from 'react';
-import type { FormulaColor } from '../animation/timeline';
+import React, { createContext, useContext } from 'react';
+import type { FormulaColor, LightChannel } from '../animation/timeline';
 
-export function channelClass(ch: FormulaColor): string {
-  switch (ch) {
-    case 'R':
-      return 'ch-R';
-    case 'G':
-      return 'ch-G';
-    case 'Y':
-      return 'ch-Y';
-    default:
-      return 'ch-W';
+export type TreeChannelMode = 'base' | LightChannel;
+
+export const TreeChannelContext = createContext<TreeChannelMode>('base');
+
+export function channelClass(ch: FormulaColor, mode: TreeChannelMode = 'base'): string {
+  if (ch === 'W') return 'ch-W';
+  if (mode === 'base') {
+    return `ch-${ch}-base`;
   }
+  return `ch-${ch}-lit`;
 }
 
 /** Wraps SVG math primitives in a live-lit color channel group */
@@ -20,14 +19,20 @@ export const Ch: React.FC<{
   x?: number;
   y?: number;
   children: React.ReactNode;
-}> = ({ c = 'W', x = 0, y = 0, children }) => (
-  <g
-    className={channelClass(c)}
-    transform={x !== 0 || y !== 0 ? `translate(${x}, ${y})` : undefined}
-  >
-    {children}
-  </g>
-);
+}> = ({ c = 'W', x = 0, y = 0, children }) => {
+  const mode = useContext(TreeChannelContext);
+  if (mode !== 'base' && c !== mode) {
+    return null;
+  }
+  return (
+    <g
+      className={channelClass(c, mode)}
+      transform={x !== 0 || y !== 0 ? `translate(${x}, ${y})` : undefined}
+    >
+      {children}
+    </g>
+  );
+};
 
 /** Monoline hand-lettered text glyph(s) */
 export const Txt: React.FC<{

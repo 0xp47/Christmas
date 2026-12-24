@@ -23,17 +23,44 @@
   color: #f8f8f8;
 }
 
+.ch-R-base {
+  color: rgb(98, 35, 26);
+}
+
+.ch-G-base {
+  color: rgb(20, 74, 35);
+}
+
+.ch-Y-base {
+  color: rgb(86, 73, 12);
+}
+
+.ch-R-lit {
+  color: rgb(255, 96, 74);
+}
+
+.ch-G-lit {
+  color: rgb(82, 224, 108);
+}
+
+.ch-Y-lit {
+  color: rgb(255, 228, 84);
+}
+
 .ch-R {
   color: var(--color-R, rgb(98, 35, 26));
-  filter: var(--glow-R, none);
 }
 
 .ch-G {
   color: var(--color-G, rgb(20, 74, 35));
-  filter: var(--glow-G, none);
 }
 
 .ch-Y {
   color: var(--color-Y, rgb(86, 73, 12));
-  filter: var(--glow-Y, none);
 }
+
+.tree-composited-layer {
+  will-change: opacity;
+  transform: translateZ(0);
+}
+
