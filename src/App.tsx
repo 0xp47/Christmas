@@ -209,7 +209,11 @@ export default function App() {
       data-card-modal={cardModalOpen ? 'open' : 'closed'}
     >
       {/* Background parallax binary digits & floating syntax token snowfall */}
-      <CodeSnowfall enabled={snowEnabled} paused={paused} fixedTime={fixedTime} />
+      <CodeSnowfall
+        enabled={snowEnabled}
+        paused={paused || cardModalOpen}
+        fixedTime={fixedTime}
+      />
 
       {/* Top responsive countdown to Christmas and New Year */}
       <HolidayCountdown fixedNow={fixedNow} />
@@ -217,7 +221,7 @@ export default function App() {
       {/* Centerpiece glowing Programming Christmas Tree with Santa, reindeer & code gifts */}
       <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center px-1 py-0.5 sm:px-4 sm:py-1">
         <PhysicsTreeCanvas
-          paused={paused}
+          paused={paused || cardModalOpen}
           restartToken={restartToken}
           fixedTime={fixedTime}
           onOpenCardStudio={openCardStudio}

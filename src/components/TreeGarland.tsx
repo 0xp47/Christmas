@@ -5,7 +5,7 @@ import { STATIC_COLORS } from '../animation/timeline';
  * Hand-drawn glowing 5-pointed rounded Christmas star matching the exact
  * silhouette, subtle tilt, and warm golden breathing aura of the reference video.
  */
-export const TreeStar: React.FC = () => {
+export const TreeStar: React.FC = React.memo(() => {
   const starPath = `
     M 0 -55
     C 5 -55, 11 -30, 16 -22
@@ -21,45 +21,52 @@ export const TreeStar: React.FC = () => {
   `;
 
   return (
-    <g
-      id="tree-star-group"
-      transform="translate(536, 149) rotate(-4)"
-      style={{
-        filter: 'var(--star-filter)',
-      }}
-    >
+    <g id="tree-star-group" transform="translate(536, 149) rotate(-4)">
       <circle
+        id="star-outer-aura"
         cx={0}
         cy={0}
-        r={104}
+        r={124}
         fill="url(#starAuraGrad)"
-        style={{
-          opacity: 'var(--star-aura-opacity, 0.85)',
-        }}
+        opacity={0.85}
       />
       <circle
+        id="star-inner-aura"
         cx={0}
         cy={0}
-        r={68}
+        r={78}
         fill="url(#starInnerAuraGrad)"
-        style={{
-          opacity: 'var(--star-inner-opacity, 0.9)',
-        }}
+        opacity={0.9}
       />
-      <path
-        d={starPath}
-        fill="url(#starBodyGrad)"
-        stroke="#FFF07A"
-        strokeWidth={2.5}
-        strokeLinejoin="round"
-        style={{
-          transform: 'scale(var(--star-scale, 1))',
-          transformOrigin: '0px 0px',
-        }}
-      />
+      <g id="star-body-group">
+        {/* Soft layered halo strokes replace expensive per-frame drop-shadow blurs */}
+        <path
+          d={starPath}
+          fill="none"
+          stroke="#FFC230"
+          strokeWidth={18}
+          strokeLinejoin="round"
+          opacity={0.18}
+        />
+        <path
+          d={starPath}
+          fill="none"
+          stroke="#FFE85C"
+          strokeWidth={9}
+          strokeLinejoin="round"
+          opacity={0.34}
+        />
+        <path
+          d={starPath}
+          fill="url(#starBodyGrad)"
+          stroke="#FFF07A"
+          strokeWidth={2.5}
+          strokeLinejoin="round"
+        />
+      </g>
     </g>
   );
-};
+});
 
 /**
  * Exact teal calligraphic spiral Christmas tree garland traced from the

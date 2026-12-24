@@ -87,8 +87,9 @@ export const HolidayCountdown: React.FC<HolidayCountdownProps> = ({ fixedNow = n
     <header
       aria-label="Countdown to Christmas and New Year"
       className="relative z-20 flex w-full shrink-0 justify-center px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1"
+      style={{ contain: 'layout style paint' }}
     >
-      <div className="flex w-full max-w-[390px] items-center justify-between gap-2.5 rounded-xl border border-white/12 bg-black/75 px-3 py-1.5 backdrop-blur-md sm:w-auto sm:max-w-none sm:gap-5 sm:px-4 sm:py-2">
+      <div className="flex w-full max-w-[390px] items-center justify-between gap-2.5 rounded-xl border border-white/12 bg-black/88 px-3 py-1.5 sm:w-auto sm:max-w-none sm:gap-5 sm:px-4 sm:py-2">
         <CountdownBlock
           target={countdowns.christmas}
           accentClass="text-emerald-400"

@@ -1,14 +1,16 @@
 import React from 'react';
-import { Ch, RightArrow, Txt } from './MathParts';
+import { Ch, RightArrow, TreeChannelContext, Txt, type TreeChannelMode } from './MathParts';
 
 /**
  * All 14 tiers of classic programming & computer science expressions + the
  * 3 foundational trunk statements, arranged in the exact 1080x1440 Christmas
  * tree silhouette with balanced R / G / Y / W neon light channel assignments.
  */
-export const TreeFormulas: React.FC = () => {
-  return (
-    <g id="tree-formulas-group">
+export const TreeFormulas: React.FC<{ channel?: TreeChannelMode }> = React.memo(
+  ({ channel = 'base' }) => {
+    return (
+      <TreeChannelContext.Provider value={channel}>
+        <g id={channel === 'base' ? 'tree-formulas-group' : `tree-formulas-${channel}`}>
       {/* ==================== ROW 1 (APEX) ==================== */}
       {/* fn main()  (fn=R, main=G, ()=W) */}
       <g transform="translate(479, 253)">
@@ -319,6 +321,8 @@ export const TreeFormulas: React.FC = () => {
       <g transform="translate(480, 1294)">
         <Txt x={0} y={0} size={26} c="W">return 0;</Txt>
       </g>
-    </g>
-  );
-};
+        </g>
+      </TreeChannelContext.Provider>
+    );
+  }
+);

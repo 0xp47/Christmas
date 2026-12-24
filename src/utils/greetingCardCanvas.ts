@@ -1,7 +1,3 @@
-import {
-  getChannelGlowStyle,
-  getChannelRgb,
-} from '../animation/timeline';
 import { getSantaFlightPose, getThrownGifts } from '../animation/santaFlight';
 import {
   CARD_LANGUAGES,
@@ -57,51 +53,67 @@ function roundRectPath(
 }
 
 /**
- * Clones the exact live main Programming Christmas Tree SVG (star, teal garland,
- * all 14 rows of glowing programming code, trunk, 6 code gifts, flying Santa & reindeer,
- * thrown gifts, and crescent moon) and rasterizes it into an HTMLImageElement so the
- * greeting card displays the exact same tree seen on the main screen.
+ * Composites all stacked live Programming Christmas Tree SVG layers (base, R/G/Y
+ * glowing neon channels, star, flying Santa & reindeer, and thrown gifts) into a
+ * single standalone SVG image so the greeting card displays the exact same tree
+ * seen on the main screen with every neon channel illuminated vividly.
  */
 async function snapshotMainTreeImage(): Promise<HTMLImageElement | null> {
   if (typeof document === 'undefined') return null;
-  const liveSvg = document.querySelector<SVGSVGElement>('[data-testid="physics-tree-svg"]');
-  if (!liveSvg) return null;
+  const liveTree = document.querySelector<HTMLElement>('[data-testid="physics-tree-svg"]');
+  if (!liveTree) return null;
 
-  const clone = liveSvg.cloneNode(true) as SVGSVGElement;
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', '1080');
-  clone.setAttribute('height', '1550');
-  clone.setAttribute('viewBox', '0 -110 1080 1550');
+  const svgNs = 'http://www.w3.org/2000/svg';
+  const composite = document.createElementNS(svgNs, 'svg');
+  composite.setAttribute('xmlns', svgNs);
+  composite.setAttribute('width', '1080');
+  composite.setAttribute('height', '1550');
+  composite.setAttribute('viewBox', '0 -110 1080 1550');
 
-  // Ensure all channels glow vividly on the greeting card even if opened during a blackout beat
-  const colorR = getChannelRgb('R', 1);
-  const glowR = getChannelGlowStyle('R', 1);
-  const colorG = getChannelRgb('G', 1);
-  const glowG = getChannelGlowStyle('G', 1);
-  const colorY = getChannelRgb('Y', 1);
-  const glowY = getChannelGlowStyle('Y', 1);
+  const styleEl = document.createElementNS(svgNs, 'style');
+  styleEl.textContent = `
+    .physics-tree-font {
+      font-family: 'Shantell Sans', 'Comic Sans MS', 'Chalkboard SE', 'Noto Sans Math', sans-serif;
+      font-weight: 500;
+    }
+    .ch-W { color: #f8f8f8; }
+    .ch-R-base { color: rgb(98, 35, 26); }
+    .ch-G-base { color: rgb(20, 74, 35); }
+    .ch-Y-base { color: rgb(86, 73, 12); }
+    .ch-R-lit { color: rgb(255, 96, 74); }
+    .ch-G-lit { color: rgb(82, 224, 108); }
+    .ch-Y-lit { color: rgb(255, 228, 84); }
+  `;
+  composite.appendChild(styleEl);
 
-  clone.style.setProperty('--color-R', colorR);
-  clone.style.setProperty('--glow-R', glowR);
-  clone.style.setProperty('--color-G', colorG);
-  clone.style.setProperty('--glow-G', glowG);
-  clone.style.setProperty('--color-Y', colorY);
-  clone.style.setProperty('--glow-Y', glowY);
-  clone.style.setProperty('--star-aura-opacity', '0.96');
-  clone.style.setProperty('--star-inner-opacity', '1');
-  clone.style.setProperty('--star-scale', '1.015');
-  clone.style.setProperty(
-    '--star-filter',
-    'drop-shadow(0 0 15px rgba(255, 232, 92, 0.92)) drop-shadow(0 0 36px rgba(255, 194, 48, 0.66))'
-  );
+  const layers = liveTree.querySelectorAll<SVGSVGElement>('svg[data-tree-layer]');
+  layers.forEach((layer) => {
+    const layerName = layer.dataset.treeLayer;
+    const wrapper = document.createElementNS(svgNs, 'g');
+    if (layerName === 'R' || layerName === 'G' || layerName === 'Y') {
+      wrapper.setAttribute('opacity', '1');
+    }
+    Array.from(layer.childNodes).forEach((child) => {
+      wrapper.appendChild(child.cloneNode(true));
+    });
+    composite.appendChild(wrapper);
+  });
+
+  // Ensure the star glows vividly on the exported greeting card
+  const starOuterAura = composite.querySelector<SVGElement>('#star-outer-aura');
+  const starInnerAura = composite.querySelector<SVGElement>('#star-inner-aura');
+  const starBodyGroup = composite.querySelector<SVGElement>('#star-body-group');
+  if (starOuterAura) starOuterAura.style.opacity = '0.96';
+  if (starInnerAura) starInnerAura.style.opacity = '1';
+  if (starBodyGroup) starBodyGroup.setAttribute('transform', 'scale(1.015)');
 
   // If Santa is momentarily wrapping off the far screen edges, place him at a scenic
   // mid-sky flight & gift-toss frame so he & his reindeer are always clearly showcased on the card!
-  const liveSantaX = Number(liveSvg.dataset.santaX ?? 'NaN');
+  const liveSantaX = Number(liveTree.dataset.santaX ?? 'NaN');
   if (!Number.isFinite(liveSantaX) || liveSantaX < 25 || liveSantaX > 700) {
     const showcaseT = 1.9;
     const pose = getSantaFlightPose(showcaseT);
-    const santaGroup = clone.querySelector<SVGGElement>('#santa-flight-group');
+    const santaGroup = composite.querySelector<SVGGElement>('#santa-flight-group');
     if (santaGroup) {
       santaGroup.setAttribute(
         'transform',
@@ -111,35 +123,23 @@ async function snapshotMainTreeImage(): Promise<HTMLImageElement | null> {
     const gifts = getThrownGifts(showcaseT);
     for (let i = 0; i < gifts.length; i++) {
       const g = gifts[i];
-      const node = clone.querySelector<SVGGElement>(`#thrown-gift-${i}`);
+      const node = composite.querySelector<SVGGElement>(`#thrown-gift-${i}`);
       if (!node) continue;
       if (g.visible) {
+        node.setAttribute('visibility', 'visible');
         node.setAttribute(
           'transform',
           `translate(${g.x.toFixed(1)}, ${g.y.toFixed(1)}) rotate(${g.rotationDeg.toFixed(1)}) scale(${g.scale.toFixed(2)})`
         );
-        node.setAttribute('opacity', g.opacity.toFixed(3));
+        node.style.opacity = g.opacity.toFixed(3);
       } else {
-        node.setAttribute('opacity', '0');
+        node.style.opacity = '0';
+        node.setAttribute('visibility', 'hidden');
       }
     }
   }
 
-  // Embed exact stylesheet rules inside the standalone SVG so fonts & glowing channels render identically
-  const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-  styleEl.textContent = `
-    .physics-tree-font {
-      font-family: 'Shantell Sans', 'Comic Sans MS', 'Chalkboard SE', 'Noto Sans Math', sans-serif;
-      font-weight: 500;
-    }
-    .ch-W { color: #f8f8f8; }
-    .ch-R { color: ${colorR}; filter: ${glowR}; }
-    .ch-G { color: ${colorG}; filter: ${glowG}; }
-    .ch-Y { color: ${colorY}; filter: ${glowY}; }
-  `;
-  clone.insertBefore(styleEl, clone.firstChild);
-
-  const xml = new XMLSerializer().serializeToString(clone);
+  const xml = new XMLSerializer().serializeToString(composite);
   const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
 
   return new Promise((resolve) => {

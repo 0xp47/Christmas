@@ -55,10 +55,13 @@ export const HolidayControlBar: React.FC<HolidayControlBarProps> = ({
       : 'Mute Christmas music';
 
   return (
-    <div className="relative z-20 flex w-full shrink-0 justify-center px-3 pt-1 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+    <div
+      className="relative z-20 flex w-full shrink-0 justify-center px-3 pt-1 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+      style={{ contain: 'layout style paint' }}
+    >
       <nav
         aria-label="Christmas music and animation controls"
-        className="flex w-full max-w-[390px] flex-wrap items-center justify-between gap-1.5 rounded-xl border border-white/12 bg-black/78 px-2.5 py-1.5 text-xs text-white/85 backdrop-blur-md transition-colors duration-200 hover:border-white/25 hover:bg-black/88 sm:w-auto sm:max-w-none sm:flex-nowrap sm:justify-center"
+        className="flex w-full max-w-[390px] flex-wrap items-center justify-between gap-1.5 rounded-xl border border-white/12 bg-black/88 px-2.5 py-1.5 text-xs text-white/85 transition-colors duration-200 hover:border-white/25 hover:bg-black/95 sm:w-auto sm:max-w-none sm:flex-nowrap sm:justify-center"
       >
         {/* Christmas Instrumental Music Play/Mute */}
         <button
@@ -140,7 +143,6 @@ export const HolidayControlBar: React.FC<HolidayControlBarProps> = ({
           <button
             type="button"
             onClick={onTogglePause}
-            aria-pressed={paused}
             aria-label={paused ? 'Play animation' : 'Pause animation'}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/6 text-white/80 transition-colors hover:bg-white/14 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
